@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AWS Security Audit Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1>AWS Security Audit Dashboard</h1>
+                <p class="subtitle">Comprehensive security analysis across your AWS infrastructure</p>
+            </div>
+            <div class="header-actions">
+                <button id="runAuditBtn" class="btn btn-primary">
+                    <span class="btn-icon">▶</span>
+                    Run New Audit
+                </button>
+                <button id="loadAuditBtn" class="btn btn-secondary">
+                    <span class="btn-icon">📂</span>
+                    Load Audit
+                </button>
+            </div>
+        </header>
+
+        <!-- Configuration Panel -->
+        <div id="configPanel" class="config-panel" style="display: none;">
+            <h3>Audit Configuration</h3>
+            <div class="config-form">
+                <div class="form-group">
+                    <label>Lambda Function URL:</label>
+                    <input type="text" id="lambdaUrl" placeholder="https://your-function-url.lambda-url.region.on.aws/" />
+                </div>
+                <div class="form-group">
+                    <label>AWS Account IDs (optional, comma-separated):</label>
+                    <input type="text" id="accountIds" placeholder="123456789012, 987654321098" />
+                </div>
+                <div class="config-actions">
+                    <button id="startAuditBtn" class="btn btn-success">Start Audit</button>
+                    <button id="cancelConfigBtn" class="btn btn-secondary">Cancel</button>
+                </div>
+            </div>
+            <div id="auditProgress" class="audit-progress" style="display: none;">
+                <div class="progress-spinner"></div>
+                <p>Running security audit...</p>
+            </div>
+        </div>
+
+        <!-- Load Audit Panel -->
+        <div id="loadPanel" class="config-panel" style="display: none;">
+            <h3>Load Audit Results</h3>
+            <div class="config-form">
+                <div class="form-group">
+                    <label>Upload audit results JSON file:</label>
+                    <input type="file" id="fileInput" accept=".json" />
+                </div>
+                <div class="config-actions">
+                    <button id="cancelLoadBtn" class="btn btn-secondary">Cancel</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Summary Cards -->
+        <div id="summarySection" class="summary-section" style="display: none;">
+            <div class="summary-header">
+                <h2>Audit Summary</h2>
+                <div class="audit-info">
+                    <span id="auditTimestamp" class="audit-timestamp"></span>
+                    <span id="auditId" class="audit-id"></span>
+                </div>
+            </div>
+
+            <div class="summary-cards">
+                <div class="summary-card total">
+                    <div class="card-icon">📊</div>
+                    <div class="card-content">
+                        <h3 id="totalFindings">0</h3>
+                        <p>Total Findings</p>
+                    </div>
+                </div>
+                <div class="summary-card critical">
+                    <div class="card-icon">🔴</div>
+                    <div class="card-content">
+                        <h3 id="criticalCount">0</h3>
+                        <p>Critical</p>
+                    </div>
+                </div>
+                <div class="summary-card high">
+                    <div class="card-icon">🟠</div>
+                    <div class="card-content">
+                        <h3 id="highCount">0</h3>
+                        <p>High</p>
+                    </div>
+                </div>
+                <div class="summary-card medium">
+                    <div class="card-icon">🟡</div>
+                    <div class="card-content">
+                        <h3 id="mediumCount">0</h3>
+                        <p>Medium</p>
+                    </div>
+                </div>
+                <div class="summary-card low">
+                    <div class="card-icon">🟢</div>
+                    <div class="card-content">
+                        <h3 id="lowCount">0</h3>
+                        <p>Low</p>
+                    </div>
+                </div>
+                <div class="summary-card info">
+                    <div class="card-icon">🔵</div>
+                    <div class="card-content">
+                        <h3 id="infoCount">0</h3>
+                        <p>Info</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Services Audited -->
+            <div class="services-audited">
+                <h3>Services Audited:</h3>
+                <div id="servicesAudited" class="services-badges"></div>
+            </div>
+        </div>
+
+        <!-- Filters and Actions -->
+        <div id="controlsSection" class="controls-section" style="display: none;">
+            <div class="filters">
+                <div class="filter-group">
+                    <label>Severity:</label>
+                    <select id="severityFilter" class="filter-select">
+                        <option value="">All Severities</option>
+                        <option value="critical">Critical</option>
+                        <option value="high">High</option>
+                        <option value="medium">Medium</option>
+                        <option value="low">Low</option>
+                        <option value="info">Info</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Service:</label>
+                    <select id="serviceFilter" class="filter-select">
+                        <option value="">All Services</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Finding Type:</label>
+                    <select id="findingTypeFilter" class="filter-select">
+                        <option value="">All Types</option>
+                    </select>
+                </div>
+                <div class="filter-group search-group">
+                    <label>Search:</label>
+                    <input type="text" id="searchInput" class="search-input" placeholder="Search findings..." />
+                </div>
+            </div>
+            <div class="actions">
+                <button id="exportJsonBtn" class="btn btn-secondary">
+                    <span class="btn-icon">💾</span>
+                    Export JSON
+                </button>
+                <button id="exportCsvBtn" class="btn btn-secondary">
+                    <span class="btn-icon">📄</span>
+                    Export CSV
+                </button>
+                <button id="exportHtmlBtn" class="btn btn-secondary">
+                    <span class="btn-icon">📋</span>
+                    Export HTML
+                </button>
+            </div>
+        </div>
+
+        <!-- Findings Table -->
+        <div id="findingsSection" class="findings-section" style="display: none;">
+            <div class="findings-header">
+                <h2>Security Findings</h2>
+                <span id="displayedCount" class="displayed-count"></span>
+            </div>
+            <div id="findingsContainer" class="findings-container"></div>
+        </div>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="empty-state">
+            <div class="empty-icon">🔍</div>
+            <h2>No Audit Results</h2>
+            <p>Run a new audit or load existing results to view security findings.</p>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
